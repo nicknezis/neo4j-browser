@@ -887,6 +887,19 @@ ${param}`)
     }
   },
   {
+    name: 'compliance',
+    match: (cmd: string) => /^compliance$/.test(cmd),
+    exec(action: any, put: any, store: any) {
+      put(
+        frames.add({
+          useDb: getUseDb(store.getState()),
+          ...action,
+          type: 'compliance'
+        })
+      )
+    }
+  },
+  {
     name: 'catch-all',
     match: () => true,
     exec: (action: any, put: any, store: any) => {

@@ -32,6 +32,7 @@ import DisconnectFrame from './Auth/DisconnectFrame'
 import ServerStatusFrame from './Auth/ServerStatusFrame'
 import ServerSwitchFrame from './Auth/ServerSwitchFrame'
 import UseDbFrame from './Auth/UseDbFrame'
+import ComplianceFrame from './ComplianceFrame'
 import CypherFrame from './CypherFrame/CypherFrame'
 import CypherScriptFrame from './CypherScriptFrame/CypherScriptFrame'
 import ErrorFrame from './ErrorFrame'
@@ -53,6 +54,7 @@ import DebugConnectivityFrame from './DebugConnectivityFrame'
 const nameToFrame: Record<string, React.ComponentType<any>> = {
   error: ErrorFrame,
   cypher: CypherFrame,
+  compliance: ComplianceFrame,
   'debug-connectivity': DebugConnectivityFrame,
   'cypher-script': CypherScriptFrame,
   'user-list': UserList,
