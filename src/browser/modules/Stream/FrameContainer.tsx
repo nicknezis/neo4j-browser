@@ -49,6 +49,8 @@ import { Connection } from 'shared/modules/connections/connectionsDuck'
 import { FrameStack } from 'shared/modules/frames/framesDuck'
 import extras from './Extras/index'
 import DebugConnectivityFrame from './DebugConnectivityFrame'
+import { pluginRegistry } from 'shared/services/plugins'
+import PluginFrame from './PluginFrame'
 
 const nameToFrame: Record<string, React.ComponentType<any>> = {
   error: ErrorFrame,
@@ -81,6 +83,19 @@ const nameToFrame: Record<string, React.ComponentType<any>> = {
 
 const getFrameComponent = (frameData: FrameStack): React.ComponentType<any> => {
   const { cmd, type } = frameData.stack[0]
+
+  // Check if this is a plugin frame
+  if (type.startsWith('plugin:')) {
+    const pluginId = type.replace('plugin:', '')
+    const plugin = pluginRegistry.getPlugin(pluginId)
+    if (plugin) {
+      // Return the PluginFrame wrapper which will render the plugin component
+      return PluginFrame
+    }
+    // Plugin not found, fall through to error
+    return ErrorFrame
+  }
+
   let MyFrame = nameToFrame[type] ?? ErrorFrame
 
   if (type === 'error') {

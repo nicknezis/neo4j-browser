@@ -1,0 +1,24 @@
+{
+  "id": "hello-world",
+  "name": "Hello World Plugin",
+  "version": "1.0.0",
+  "description": "A simple example plugin that demonstrates custom stream frames",
+  "author": "Neo4j",
+  "license": "GPL-3.0",
+  "main": "main.js",
+  "commands": [
+    {
+      "name": "hello",
+      "description": "Display a friendly hello message"
+    },
+    {
+      "name": "greet",
+      "description": "Greet someone by name",
+      "pattern": "^greet\\s+.+"
+    }
+  ],
+  "config": {
+    "defaultGreeting": "Hello",
+    "backgroundColor": "#f0f0f0"
+  }
+}

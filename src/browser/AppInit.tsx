@@ -58,6 +58,7 @@ import epics from 'shared/rootEpic'
 import reducers from 'shared/rootReducer'
 import { getTelemetrySettings } from 'shared/utils/selectors'
 import { URL } from 'whatwg-url'
+import { initializePlugins } from 'shared/services/plugins'
 
 // Configure localstorage sync
 applyKeys(
@@ -240,6 +241,12 @@ if (auraNtId) {
   removeSearchParamsInBrowserHistory(['ntid'])
 }
 store.dispatch(updateUdcData({ auraNtId }))
+
+// Initialize custom stream frame plugins
+// This loads plugins from the /plugins directory (if any exist)
+initializePlugins().catch(error => {
+  console.error('Failed to initialize plugins:', error)
+})
 
 // typePolicies allow apollo cache to use these fields as 'id'
 // for automated cache updates when updating a single existing entity

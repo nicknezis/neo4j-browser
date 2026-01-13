@@ -111,6 +111,7 @@ import {
   isSystemOrCompositeDb
 } from 'shared/utils/selectors'
 import { isBrowserError } from 'shared/utils/typeguards'
+import { pluginRegistry } from 'shared/services/plugins'
 
 const PLAY_FRAME_TYPES = ['play', 'play-remote']
 
@@ -884,6 +885,50 @@ ${response}`
         putGrassErrorFrame(`Could not parse grass data:
 ${param}`)
       }
+    }
+  },
+  {
+    name: 'plugin-command',
+    match: (cmd: any) => {
+      // Check if any registered plugin handles this command
+      const match = pluginRegistry.matchCommand(cmd)
+      return match !== null
+    },
+    exec(action: any, put: any, store: any) {
+      const cmd = action.cmd.startsWith(':') ? action.cmd.slice(1) : action.cmd
+      const match = pluginRegistry.matchCommand(cmd)
+
+      if (!match) {
+        // This shouldn't happen since match() returned true, but handle it
+        put(
+          frames.add({
+            useDb: getUseDb(store.getState()),
+            ...action,
+            error: UnknownCommandError(action),
+            type: 'error'
+          })
+        )
+        return
+      }
+
+      const { plugin, command } = match
+
+      // Parse command arguments
+      const cmdParts = cmd.trim().split(/\s+/)
+      const args = cmdParts.slice(1) // Remove the command name
+
+      // Create the plugin frame
+      put(
+        frames.add({
+          useDb: getUseDb(store.getState()),
+          ...action,
+          type: `plugin:${plugin.manifest.id}`,
+          pluginId: plugin.manifest.id,
+          pluginCommand: command.name,
+          pluginArgs: args,
+          pluginConfig: plugin.manifest.config || {}
+        })
+      )
     }
   },
   {
